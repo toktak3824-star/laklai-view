@@ -23,7 +23,7 @@ export default function PaymentSummary({ booking }: Props) {
       case "house1": return "บ้านสวนวิถี";
       case "house2": return "บ้านพักใจ";
       case "house3": return "บ้านอุ่นใจ";
-      case "house4": return "บ้านสุขใจ";
+      case "house4": return "บ้านเพื่อน";
       default: return booking.room_id;
     }
   })();

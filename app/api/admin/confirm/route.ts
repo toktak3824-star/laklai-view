@@ -85,7 +85,7 @@ function roomName(roomId: unknown): string {
     house1: "บ้านสวนวิถี",
     house2: "บ้านพักใจ",
     house3: "บ้านอุ่นใจ",
-    house4: "บ้านสุขใจ",
+    house4: "บ้านเพื่อน",
   };
 
   const id = String(roomId ?? "");

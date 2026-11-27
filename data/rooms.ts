@@ -229,10 +229,10 @@ export const rooms = [
 
   {
     id: "house4",
-    title: "บ้านสุขใจ",
-    subtitle: "My Haven",
+title: "บ้านเพื่อน",
+subtitle: "BAN PHUEAN | FRIEND'S HOUSE",
     description:
-      "บ้านพักที่อบอุ่น เหมาะสำหรับคู่รักและครอบครัว เงียบสงบและเป็นส่วนตัว",
+      "บ้านพักที่ให้ความรู้สึกอบอุ่นเหมือนได้มานอนบ้านเพื่อน พักผ่อนอย่างเรียบง่ายและเป็นกันเอง Feel Like Staying at a Friend's Home",
     cover: "/images/house4/01.jpg",
 
     images: Array.from({ length: 23 }, (_, i) => {
@@ -299,4 +299,99 @@ export const rooms = [
     extraBed: "โซฟาเบด 6 ฟุต",
     freeChildAge: 8,
   },
+{
+  id: "house5",
+  title: "บ้านภาวนา",
+  subtitle: "PHAWANA | THE NATURE WAY RETREAT",
+  description:
+    "บ้านพักหลังใหญ่ท่ามกลางธรรมชาติ ให้คุณได้พักผ่อนอย่างเป็นส่วนตัว พร้อมพื้นที่สำหรับทำอาหารและใช้เวลาร่วมกันท่ามกลางบรรยากาศบ้านป่า มีห้องนอน ห้องน้ำ และห้องครัวพร้อมอุปกรณ์ทำอาหารครบครัน",
+
+  cover: "/images/phawana/01.jpg",
+
+  images: Array.from({ length: 29 }, (_, i) => {
+    const number = String(i + 1).padStart(2, "0");
+    return `/images/phawana/${number}.jpg`;
+  }),
+
+  videos: Array.from({ length: 6 }, (_, i) => {
+    const number = String(i + 30).padStart(2, "0");
+    return `/images/phawana/${number}.mp4`;
+  }),
+
+  pricing: {
+    // ราคาพื้นฐานสำหรับผู้เข้าพัก 2 คน
+    weekday: 2200,
+    originalWeekday: 2200,
+    holiday: 2500,
+    originalHoliday: 2500,
+    discountLabel: "",
+
+    datePricing: [],
+
+    // ราคาตามจำนวนผู้เข้าพัก
+    guestPrices: {
+      weekday: {
+        1: 1500,
+        2: 2200,
+        3: 2800,
+        4: 3400,
+        5: 4200,
+        6: 4600,
+      },
+      holiday: {
+        1: 1600,
+        2: 2500,
+        3: 3100,
+        4: 3699,
+        5: 4500,
+        6: 4900,
+      },
+    },
+  },
+
+  // ส่วนลดเฉพาะบ้านภาวนา
+  secondNightDiscount: 500,
+
+  defaultGuests: 2,
+  maxGuests: 6,
+  extraAdultPrice: 0,
+  extraChildBedPrice: 0,
+  extraBed: "",
+  freeChildAge: 9,
+},
+{
+  id: "house6",
+  title: "บ้านกระท่อมวิถี",
+  subtitle: "WOODY CABIN HIDEAWAY",
+  description:
+    "กระท่อมไม้ส่วนตัวที่โอบล้อมด้วยธรรมชาติ เหมาะสำหรับสองคนที่ต้องการหลีกหนีความวุ่นวาย พักผ่อนอย่างเป็นส่วนตัว มีระเบียงขนาดใหญ่สำหรับนั่งเล่น รับประทานอาหาร ชมวิวภูเขา และจิบกาแฟท่ามกลางธรรมชาติ",
+
+  cover: "/images/woody-cabin/01.jpg",
+
+  images: Array.from({ length: 14 }, (_, i) => {
+    const number = String(i + 1).padStart(2, "0");
+    return `/images/woody-cabin/${number}.jpg`;
+  }),
+
+  videos: [
+    "/images/woody-cabin/15.mp4",
+    "/images/woody-cabin/16.mp4",
+  ],
+
+  pricing: {
+    weekday: 1200,
+    originalWeekday: 1200,
+    holiday: 1400,
+    originalHoliday: 1400,
+    discountLabel: "",
+    datePricing: [],
+  },
+
+  defaultGuests: 2,
+  maxGuests: 2,
+  extraAdultPrice: 0,
+  extraChildBedPrice: 0,
+  extraBed: "",
+  freeChildAge: 9,
+},
 ];

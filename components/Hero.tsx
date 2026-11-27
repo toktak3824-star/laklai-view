@@ -54,7 +54,7 @@ export default function Hero() {
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 sm:flex-row sm:justify-center sm:gap-4">
           {/* Booking */}
           <Link
-            href="/#rooms"
+            href="/rooms"
             className="flex min-h-14 w-full items-center justify-center rounded-full bg-green-600 px-5 py-4 text-base font-bold text-white shadow-lg shadow-black/20 transition hover:bg-green-500 active:scale-[0.98] sm:w-auto sm:min-w-[210px] sm:text-lg"
           >
             🏡 จองบ้านพัก

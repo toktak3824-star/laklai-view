@@ -126,7 +126,7 @@ export default function BookingTable() {
       case "house3":
         return "บ้านอุ่นใจ";
       case "house4":
-        return "บ้านสุขใจ";
+        return "บ้านเพื่อน";
       default:
         return roomId;
     }

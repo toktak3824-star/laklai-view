@@ -477,7 +477,7 @@ if (natureExperienceSelected) {
 
         if (effectiveAdults > 5) {
           alert(
-            "บ้านสุขใจรองรับผู้ใหญ่รวมสูงสุด 5 คน"
+            "บ้านเพื่อนรองรับผู้ใหญ่รวมสูงสุด 5 คน"
           );
           setIsSubmitting(false);
           return;
@@ -496,7 +496,7 @@ if (natureExperienceSelected) {
 
         if (mainGuests > 5) {
           alert(
-            "บ้านสุขใจรองรับผู้ใหญ่และเด็กอายุ 9–14 ปี รวมสูงสุด 5 คน"
+            "บ้านเพื่อนรองรับผู้ใหญ่และเด็กอายุ 9–14 ปี รวมสูงสุด 5 คน"
           );
           setIsSubmitting(false);
           return;
@@ -508,7 +508,7 @@ if (natureExperienceSelected) {
 
         if (youngChildren > 1) {
           alert(
-            "บ้านสุขใจรับเด็กอายุไม่เกิน 8 ปีที่พักร่วมกับผู้ปกครองได้ฟรีสูงสุด 1 คน"
+            "บ้านเพื่อนรับเด็กอายุไม่เกิน 8 ปีที่พักร่วมกับผู้ปกครองได้ฟรีสูงสุด 1 คน"
           );
           setIsSubmitting(false);
           return;
@@ -523,7 +523,7 @@ if (natureExperienceSelected) {
 
         if (totalHouse4Guests > 6) {
           alert(
-            "บ้านสุขใจรองรับผู้เข้าพักรวมสูงสุด 6 คน โดยอนุญาตเด็กอายุไม่เกิน 8 ปีที่นอนร่วมกับผู้ปกครองได้ฟรี 1 คน"
+            "บ้านเพื่อนรองรับผู้เข้าพักรวมสูงสุด 6 คน โดยอนุญาตเด็กอายุไม่เกิน 8 ปีที่นอนร่วมกับผู้ปกครองได้ฟรี 1 คน"
           );
           setIsSubmitting(false);
           return;

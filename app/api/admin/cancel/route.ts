@@ -155,7 +155,7 @@ export async function POST(req: Request) {
         : booking.room_id === "house3"
         ? "บ้านอุ่นใจ"
         : booking.room_id === "house4"
-        ? "บ้านสุขใจ"
+        ? "บ้านเพื่อน"
         : booking.room_id;
 
     // =========================================
