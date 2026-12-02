@@ -129,16 +129,16 @@ export async function POST(req: Request) {
     }
 
     const freeChildren = childAges.filter(
-      (age: number) => age >= 0 && age <= 8
-    ).length;
+  (age: number) => age >= 0 && age <= 9
+).length;
 
-    const paidChildren = childAges.filter(
-      (age: number) => age >= 9 && age <= 14
-    ).length;
+const paidChildren = childAges.filter(
+  (age: number) => age >= 10 && age <= 14
+).length;
 
-    const adultChildren = childAges.filter(
-      (age: number) => age >= 15 && age <= 17
-    ).length;
+const adultChildren = childAges.filter(
+  (age: number) => age >= 15 && age <= 17
+).length;
 
     const effectiveAdults = adults + adultChildren;
 
@@ -150,58 +150,101 @@ export async function POST(req: Request) {
     // ตรวจสอบจำนวนผู้เข้าพัก
     // =========================================
 
-    if (room.id === "house4") {
-      if (
-        effectiveAdults > 5 ||
-        mainGuests > 5 ||
-        freeChildren > 1 ||
-        totalGuests > 6
-      ) {
-        return NextResponse.json(
-          {
-            error:
-              "บ้านเพื่อนรองรับผู้ใหญ่และเด็กอายุ 9–14 ปีรวมสูงสุด 5 คน และเด็กอายุไม่เกิน 8 ปีที่นอนร่วมกับผู้ปกครองได้ฟรีสูงสุด 1 คน (รวมไม่เกิน 6 คน)",
-          },
-          { status: 400 }
-        );
-      }
-    } else {
-      if (effectiveAdults > 3 || totalGuests > 4) {
-        return NextResponse.json(
-          {
-            error:
-              "บ้านพักหลังนี้รองรับผู้ใหญ่สูงสุด 3 คน และผู้เข้าพักรวมไม่เกิน 4 คน",
-          },
-          { status: 400 }
-        );
-      }
+    // กฎเฉพาะบ้าน 4
+if (room.id === "house4") {
+  if (effectiveAdults > 5) {
+    return NextResponse.json(
+      { error: "บ้านเพื่อนรองรับผู้เข้าพักหลักได้สูงสุด 5 คน" },
+      { status: 400 }
+    );
+  }
 
-      if (
-        effectiveAdults === 3 &&
-        (paidChildren > 0 || freeChildren > 1)
-      ) {
-        return NextResponse.json(
-          {
-            error:
-              "เมื่อมีผู้ใหญ่ 3 คน สามารถเข้าพักพร้อมเด็กอายุไม่เกิน 8 ปีได้เพียง 1 คน",
-          },
-          { status: 400 }
-        );
-      }
+  if (mainGuests > 5) {
+    return NextResponse.json(
+      { error: "บ้านเพื่อนรองรับผู้เข้าพักหลักได้สูงสุด 5 คน" },
+      { status: 400 }
+    );
+  }
 
-      if (
-        effectiveAdults === 2 &&
-        paidChildren > 1
-      ) {
-        return NextResponse.json(
-          {
-            error:
-              "เด็กอายุ 9–14 ปีสามารถเข้าพักร่วมกับผู้ใหญ่ 2 คนได้สูงสุด 1 คนต่อบ้านพัก",
-          },
-          { status: 400 }
-        );
-      }
-    }
+  if (freeChildren > 1) {
+    return NextResponse.json(
+      { error: "บ้านเพื่อนอนุญาตเด็กอายุต่ำกว่า 9 ปีได้ไม่เกิน 1 คน" },
+      { status: 400 }
+    );
+  }
+
+  if (totalGuests > 6) {
+    return NextResponse.json(
+      { error: "บ้านเพื่อนรองรับผู้เข้าพักรวมได้สูงสุด 6 คน" },
+      { status: 400 }
+    );
+  }
+}
+
+// กฎเฉพาะบ้าน 5: บ้านภาวนา
+else if (room.id === "house5") {
+  if (totalGuests > 7) {
+    return NextResponse.json(
+      { error: "บ้านภาวนารองรับผู้เข้าพักรวมได้สูงสุด 7 คน" },
+      { status: 400 }
+    );
+  }
+
+  if (
+    totalGuests === 7 &&
+    freeChildren < 1
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "ผู้เข้าพักคนที่ 7 ต้องเป็นเด็กอายุไม่เกิน 9 ปีเท่านั้น เนื่องจากไม่มีที่นอนเสริมเพิ่มเติม",
+      },
+      { status: 400 }
+    );
+  }
+}
+
+// กฎเฉพาะบ้าน 6: บ้านกระท่อมวิถี
+else if (room.id === "house6") {
+  if (
+    adults > 2 ||
+    totalGuests > 3 ||
+    childAges.length > 1 ||
+    childAges.some((age: number) => age > 9)
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "บ้านกระท่อมวิถีรองรับผู้ใหญ่ไม่เกิน 2 คน และเด็กอายุไม่เกิน 9 ปี ฟรีได้ 1 คน ไม่มีบริการเสริมที่นอน",
+      },
+      { status: 400 }
+    );
+  }
+}
+
+// กฎเดิมของบ้าน 1–3
+else {
+  if (effectiveAdults > 3 || totalGuests > 4) {
+    return NextResponse.json(
+      { error: "บ้านพักรองรับผู้เข้าพักตามจำนวนที่กำหนดเท่านั้น" },
+      { status: 400 }
+    );
+  }
+
+  if (effectiveAdults === 3 && (paidChildren > 0 || freeChildren > 1)) {
+    return NextResponse.json(
+      { error: "ไม่สามารถเพิ่มผู้เข้าพักได้ตามจำนวนที่เลือก" },
+      { status: 400 }
+    );
+  }
+
+  if (effectiveAdults === 2 && paidChildren > 1) {
+    return NextResponse.json(
+      { error: "จำนวนเด็กที่เลือกเกินเงื่อนไขของบ้านพัก" },
+      { status: 400 }
+    );
+  }
+}
 
     // =========================================
     // 4. ตรวจสอบวันว่างของบ้านพัก

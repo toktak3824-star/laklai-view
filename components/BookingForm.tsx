@@ -38,6 +38,8 @@ function generateBookingCode() {
 
 export default function BookingForm({ room }: Props) {
   const isHouse4 = room.id === "house4";
+const isHouse5 = room.id === "house5";
+const isHouse6 = room.id === "house6";
 
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -214,7 +216,13 @@ const balanceAmount = Math.max(0, totalPrice - depositAmount);
    * =========================================
    */
 
-  const maxAdultOption = isHouse4 ? 5 : 3;
+  const maxAdultOption = isHouse4
+  ? 5
+  : isHouse5
+    ? 6
+    : isHouse6
+      ? 2
+      : 3;
 
   /*
    * =========================================
@@ -225,8 +233,11 @@ const balanceAmount = Math.max(0, totalPrice - depositAmount);
    * =========================================
    */
 
-  const maxChildren =
-    isHouse4
+  const maxChildren = isHouse6
+  ? 1
+  : isHouse5
+    ? Math.max(0, 7 - adults)
+    : isHouse4
       ? Math.min(2, Math.max(0, 5 - effectiveAdults) + 1)
       : adults === 3
         ? 1
@@ -241,6 +252,26 @@ const balanceAmount = Math.max(0, totalPrice - depositAmount);
     newAdults: number
   ) => {
     setAdults(newAdults);
+
+    if (isHouse5 || isHouse6) {
+  const maxTotalGuests = isHouse5 ? 7 : 3;
+const maxAllowedChildren = isHouse6 ? 1 : maxTotalGuests - newAdults;
+
+const allowedChildren = Math.max(
+  0,
+  Math.min(maxAllowedChildren, maxTotalGuests - newAdults)
+);
+
+  setChildren((current) =>
+    Math.min(current, allowedChildren)
+  );
+
+  setChildAges((current) =>
+    current.slice(0, allowedChildren)
+  );
+
+  return;
+}
 
     /*
      * บ้าน 4:
@@ -271,7 +302,7 @@ const balanceAmount = Math.max(0, totalPrice - depositAmount);
      * เด็กต้องไม่เกิน 8 ปี
      */
 
-    if (!isHouse4 && newAdults === 3) {
+    if (!isHouse4 && !isHouse5 && !isHouse6 && newAdults === 3)  {
       setChildAges((current) =>
         current.map((age) =>
           age > 8 ? 8 : age
@@ -330,6 +361,8 @@ const balanceAmount = Math.max(0, totalPrice - depositAmount);
 
     if (
       !isHouse4 &&
+      !isHouse5 &&
+      !isHouse6 &&
       adults === 3 &&
       age > 8
     ) {
@@ -344,7 +377,31 @@ const balanceAmount = Math.max(0, totalPrice - depositAmount);
   };
 
   const handleSubmit = async () => {
-    if (isSubmitting) return;
+    if (isHouse6) {
+  const totalGuests = adults + childAges.length;
+
+  if (
+    totalGuests > 3 ||
+    childAges.length > 1 ||
+    childAges.some((age) => age > 9)
+  ) {
+    alert(
+      "บ้านกระท่อมวิถีรองรับผู้ใหญ่ไม่เกิน 2 คน และเด็กอายุไม่เกิน 9 ปี ฟรีได้ 1 คน โดยไม่มีเตียงเสริม"
+    );
+    setIsSubmitting(false);
+    return;
+  }
+} else if (isHouse5) {
+  const totalGuests = adults + childAges.length;
+
+  if (totalGuests > 7) {
+    alert("บ้านภาวนารองรับผู้เข้าพักรวมสูงสุด 7 คน");
+    setIsSubmitting(false);
+    return;
+  }
+} else if (!isHouse4 && !isHouse5 && !isHouse6) {
+  // คงกฎตรวจสอบบ้าน 1–3 เดิมทั้งหมดไว้ตรงนี้
+}
 
     try {
       setIsSubmitting(true);
@@ -536,7 +593,25 @@ if (natureExperienceSelected) {
        * =========================================
        */
 
-      if (!isHouse4) {
+      if (isHouse6) {
+  const totalHouse6Guests = adults + childAges.length;
+
+  if (
+    adults > 2 ||
+    totalHouse6Guests > 3 ||
+    childAges.length > 1 ||
+    childAges.some((age) => age > 9)
+  ) {
+    alert(
+      "บ้านกระท่อมวิถีรองรับผู้ใหญ่ไม่เกิน 2 คน และเด็กอายุไม่เกิน 9 ปี ฟรีได้ 1 คน ไม่มีบริการเสริมที่นอน"
+    );
+
+    setIsSubmitting(false);
+    return;
+  }
+}
+
+else if (!isHouse4 && !isHouse5 && !isHouse6) {
         if (
           adults === 3 &&
           olderChildren > 0
@@ -1013,7 +1088,7 @@ const booking = result.booking;
                         >
                           {Array.from(
                             {
-                              length: 18,
+                              length: isHouse6 ? 10 : 15,
                             },
                             (_, ageOption) => {
 
@@ -1036,12 +1111,14 @@ const booking = result.booking;
                                */
 
                               if (
-                                !isHouse4 &&
-                                adults === 3 &&
-                                ageOption > 8
-                              ) {
-                                return null;
-                              }
+  !isHouse4 &&
+  !isHouse5 &&
+  !isHouse6 &&
+  adults === 3 &&
+  ageOption > 8
+) {
+  return null;
+}
 
                               return (
                                 <option
@@ -1057,6 +1134,25 @@ const booking = result.booking;
                           )}
                         </select>
 
+{age <= 9 ? (
+  <p className="mt-2 rounded-lg bg-green-50 p-3 text-sm leading-6 text-green-800">
+    ✓ เด็กอายุไม่เกิน 9 ปี สามารถพักร่วมกับผู้ปกครองได้
+    ไม่มีการเสริมที่นอน
+  </p>
+) : age <= 14 ? (
+  <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm leading-6 text-amber-900">
+    ⚠️ เด็กอายุ 10–14 ปี มีการจัดเตรียมที่นอนเสริม
+    {room.extraBed ? ` (${room.extraBed})` : ""}
+    โดยใช้อุปกรณ์เสริมจากโซฟาที่มีภายในบ้านพัก
+    การจัดเตรียมที่นอนจะต้องปรับพื้นที่นั่งเล่น
+    ทำให้ไม่สามารถใช้พื้นที่นั่งเล่นส่วนดังกล่าวได้ตามปกติ
+  </p>
+) : (
+  <p className="mt-2 rounded-lg bg-blue-50 p-3 text-sm leading-6 text-blue-800">
+    เด็กอายุ 15 ปีขึ้นไป นับเป็นผู้ใหญ่
+    และคิดค่าบริการตามเงื่อนไขของบ้านพัก
+  </p>
+)}
                       </div>
                     )
                   )}
@@ -1405,7 +1501,7 @@ const booking = result.booking;
   </p>
 
   <p className="text-xs font-semibold leading-5 text-red-600">
-    ⚠️ ไม่อนุญาตให้เด็กอายุต่ำกว่า 12 ปีเข้าร่วมกิจกรรม
+    ⚠️ ไม่อนุญาตให้เด็กอายุต่ำกว่า 6 ปีเข้าร่วมกิจกรรม
   </p>
 </div>
 

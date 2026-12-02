@@ -20,29 +20,26 @@ export function calculatePrice(
     booking.checkOut
   );
 
-  let weekdayNights = 0;
-  let holidayNights = 0;
-
-  let roomTotal = 0;
-
-  /*
-   * ==========================================
-   * จำนวนผู้เข้าพัก
-   * ==========================================
-   */
+  const isHouse4 = room.id === "house4";
+  const isHouse5 = room.id === "house5";
+  const isHouse6 = room.id === "house6";
 
   const childAges = booking.childAges ?? [];
 
-  const freeChildren = childAges.filter(
-    (age) => age >= 0 && age <= 8
-  ).length;
+    // =====================================
+  // แบ่งกลุ่มอายุตามเงื่อนไขใหม่
+  // =====================================
 
-  const paidChildren = childAges.filter(
-    (age) => age >= 9 && age <= 14
-  ).length;
+  const freeChildren = childAges.filter(
+  (age) => age >= 0 && age <= 9
+).length;
+
+const paidChildren = childAges.filter(
+  (age) => age >= 10 && age <= 14
+).length;
 
   const adultChildren = childAges.filter(
-    (age) => age >= 15
+    (age) => age >= 15 && age <= 17
   ).length;
 
   const effectiveAdults =
@@ -51,26 +48,37 @@ export function calculatePrice(
   const totalGuests =
     booking.adults + childAges.length;
 
-// จำนวนผู้เข้าพักที่นำไปคิดราคา
-// เด็กอายุ 0-8 ปี ไม่ถูกนำมาคิดเงิน
-// จำนวนผู้เข้าพักที่ใช้เลือกราคาวันหยุด
-// นับเฉพาะผู้ใหญ่และผู้ที่อายุ 15 ปีขึ้นไป
-const chargeableGuests =
-  effectiveAdults;
+  // =====================================
+  // จำนวนคนสำหรับคำนวณราคาบ้านภาวนา
+  // =====================================
+
+  const house5PricingGuests = Math.max(
+    booking.adults +
+      paidChildren +
+      adultChildren +
+      Math.max(0, freeChildren - 1),
+
+    booking.adults === 1 && childAges.length > 0
+      ? 2
+      : 0
+  );
+
+  // =====================================
+  // จำนวนคนสำหรับคำนวณราคาบ้านเพื่อน
+  // =====================================
+
+  const chargeableGuests = Math.max(
+    effectiveAdults,
+    booking.adults === 1 && childAges.length > 0
+      ? 2
+      : 0
+  );
 
   const isSingleGuest =
     totalGuests === 1 &&
     booking.adults === 1 &&
     childAges.length === 0;
 
-  const isHouse4 =
-    room.id === "house4";
-
-  /*
-   * บ้านเพื่อนในวันหยุด:
-   * ใช้จำนวนผู้เข้าพักทุกวัยรวมกัน
-   * และใช้ราคาเหมาจ่ายตามจำนวนคน
-   */
   const getHouse4HolidayPrice = (
     guests: number
   ): number | null => {
@@ -88,14 +96,6 @@ const chargeableGuests =
     }
   };
 
-  /*
-   * ==========================================
-   * ราคาพิเศษตามช่วงวันที่
-   * ==========================================
-   *
-   * อ่านข้อมูลจาก room.pricing.datePricing
-   */
-
   const getDatePricing = (date: Date) => {
     const datePricing = room.pricing.datePricing ?? [];
 
@@ -112,11 +112,9 @@ const chargeableGuests =
     });
   };
 
-  /*
-   * ==========================================
-   * คำนวณราคาห้องพักแต่ละคืน
-   * ==========================================
-   */
+  let weekdayNights = 0;
+  let holidayNights = 0;
+  let roomTotal = 0;
 
   const breakdown: PriceBreakdownItem[] =
     stayDates.map((date) => {
@@ -124,57 +122,90 @@ const chargeableGuests =
 
       let price: number;
 
-      /*
-       * ลูกค้า 1 คน:
-       * วันหยุด 1,200 บาท
-       * วันธรรมดา 1,009 บาท
-       */
-      if (isSingleGuest && holiday) {
+      // =====================================
+      // บ้านภาวนา
+      // =====================================
+
+      if (isHouse5) {
+        const guestCount = Math.min(
+          6,
+          Math.max(1, house5PricingGuests)
+        );
+
+        const guestPrices = holiday
+          ? room.pricing.guestPrices?.holiday
+          : room.pricing.guestPrices?.weekday;
+
+        const tierPrice = guestPrices?.[guestCount];
+
+        const specialPrice = getDatePricing(date);
+
+        price =
+          specialPrice?.price ??
+          tierPrice ??
+          (holiday
+            ? room.pricing.holiday
+            : room.pricing.weekday);
+      }
+
+      // =====================================
+      // บ้านกระท่อมวิถี
+      // =====================================
+
+      else if (isHouse6) {
+  const specialPrice = getDatePricing(date);
+
+  if (isSingleGuest) {
+    price = holiday ? 800 : 690;
+  } else {
+    price =
+      specialPrice?.price ??
+      (holiday
+        ? room.pricing.holiday
+        : room.pricing.weekday);
+  }
+}
+
+      // =====================================
+      // บ้าน 1 คน
+      // =====================================
+
+      else if (isSingleGuest && holiday) {
         price = 1200;
       } else if (isSingleGuest) {
         price = 1009;
       }
 
-      /*
-       * บ้านเพื่อนในวันหยุด:
-       * ราคาตามจำนวนผู้เข้าพักทุกวัย
-       *
-       * เมื่อใช้ราคาแบบนี้แล้ว จะไม่บวก
-       * ค่าผู้เข้าพักเสริมซ้ำอีก
-       */
+      // =====================================
+      // บ้านเพื่อน
+      // =====================================
+
       else if (isHouse4 && holiday) {
-        const holidayPrice = 
-        getHouse4HolidayPrice(chargeableGuests);
+        const holidayPrice =
+          getHouse4HolidayPrice(chargeableGuests);
 
-        if (holidayPrice !== null) {
-          price = holidayPrice;
-        } else {
-          const specialPrice = getDatePricing(date);
+        const specialPrice = getDatePricing(date);
 
-          price = specialPrice
-            ? specialPrice.price
-            : room.pricing.holiday;
-        }
+        price =
+          holidayPrice ??
+          specialPrice?.price ??
+          room.pricing.holiday;
       }
 
-      /*
-       * ราคาพิเศษตามช่วงวันที่
-       */
+      // =====================================
+      // บ้านไม้และบ้านอื่น
+      // =====================================
+
       else {
         const specialPrice = getDatePricing(date);
 
-        if (specialPrice) {
-          price = specialPrice.price;
-        } else {
-          price = holiday
+        price =
+          specialPrice?.price ??
+          (holiday
             ? room.pricing.holiday
-            : room.pricing.weekday;
-        }
+            : room.pricing.weekday);
       }
 
-      /*
-       * นับจำนวนคืน
-       */
       if (holiday) {
         holidayNights++;
       } else {
@@ -192,19 +223,9 @@ const chargeableGuests =
       };
     });
 
-  /*
-   * ==========================================
-   * ค่าผู้เข้าพักเสริม
-   * ==========================================
-   *
-   * บ้านเพื่อน:
-   * หากเป็นวันหยุดและจำนวนผู้เข้าพัก 2–5 คน
-   * ราคาห้องรวมค่าผู้เข้าพักตามจำนวนคนแล้ว
-   * จึงไม่บวกค่าเสริมซ้ำ
-   *
-   * บ้านอื่นและวันธรรมดา:
-   * ใช้กฎเดิม
-   */
+  // =====================================
+  // ค่าผู้ใหญ่เพิ่มเติม
+  // =====================================
 
   const extraAdults = Math.max(
     0,
@@ -218,39 +239,32 @@ const chargeableGuests =
     chargeableGuests <= 5;
 
   const extraAdultTotal =
-    house4HolidayTierPricing
+    isHouse5 || isHouse6 || house4HolidayTierPricing
       ? 0
       : extraAdults * room.extraAdultPrice;
 
-  /*
-   * ==========================================
-   * ค่าเด็กอายุ 9–14 ปี
-   * ==========================================
-   *
-   * บ้านเพื่อนที่ใช้ราคาตามจำนวนคนในวันหยุด
-   * ไม่คิดค่าเด็กเพิ่มซ้ำ
-   *
-   * กรณีอื่นคงกฎเดิม
-   */
+  // =====================================
+// ค่าเด็กเพิ่มเติม
+// =====================================
 
-  // เด็กอายุ 9-14 ปี คิดเพิ่มคนละ 350 บาท
+const isOneAdultWithOneChild =
+  booking.adults === 1 &&
+  childAges.length === 1 &&
+  childAges[0] <= 14;
+
 const extraChildTotal =
-  paidChildren * room.extraChildBedPrice;
+  isHouse5 ||
+  isHouse6 ||
+  isOneAdultWithOneChild
+    ? 0
+    : paidChildren * room.extraChildBedPrice;
 
-  /*
-   * ==========================================
-   * ที่นอนเสริม
-   * ==========================================
-   */
+  // =====================================
+  // ค่าเตียงเสริม
+  // =====================================
 
   const extraBedRequired =
     childAges.length >= 2;
-
-  /*
-   * บ้านเพื่อน:
-   * เด็กคนที่ 5 อายุไม่เกิน 8 ปี
-   * ไม่คิดค่าเตียงเพิ่ม
-   */
 
   const isHouse4FreeFifthChild =
     isHouse4 &&
@@ -258,6 +272,8 @@ const extraChildTotal =
     freeChildren === 1;
 
   const extraChildBedTotal =
+    isHouse5 ||
+    isHouse6 ||
     house4HolidayTierPricing ||
     isHouse4FreeFifthChild
       ? 0
@@ -265,51 +281,60 @@ const extraChildTotal =
         ? room.extraChildBedPrice
         : 0;
 
-  /*
-   * ==========================================
-   * รวมทั้งหมด
-   * ==========================================
-   */
+  // =====================================
+// ค่าผู้เข้าพักคนที่ 7 บ้านภาวนา
+// =====================================
+
+const extraBreakfastTotal =
+  isHouse5 &&
+  totalGuests === 7 &&
+  freeChildren >= 1
+    ? 200
+    : 0;
+
+  // =====================================
+// ส่วนลดคืนที่ 2 ทุกหลัง
+// =====================================
+
+const secondNightDiscount =
+  isHouse6 ? 228 : 300;
+
+const secondNightDiscountTotal =
+  stayDates.length >= 2
+    ? Math.min(
+        secondNightDiscount,
+        breakdown[1]?.price ?? 0
+      )
+    : 0;
+
+  // =====================================
+  // รวมราคาทั้งหมด
+  // =====================================
 
   const grandTotal =
     roomTotal +
     extraAdultTotal +
     extraChildTotal +
-    extraChildBedTotal;
-
-  /*
-   * ==========================================
-   * ส่งผลลัพธ์กลับ
-   * ==========================================
-   */
+    extraChildBedTotal +
+    extraBreakfastTotal -
+    secondNightDiscountTotal;
 
   return {
     nights: stayDates.length,
-
     weekdayNights,
-
     holidayNights,
-
     roomTotal,
-
     extraAdultTotal,
-
     extraChildBedTotal,
-
     extraChildTotal,
-
+    extraBreakfastTotal,
+    secondNightDiscountTotal,
     grandTotal,
-
     effectiveAdults,
-
     freeChildren,
-
     paidChildren,
-
     adultChildren,
-
     extraBedRequired,
-
     breakdown,
   };
 }

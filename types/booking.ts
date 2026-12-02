@@ -18,6 +18,10 @@ export interface BookingResult {
 
   extraChildTotal: number;
 
+  extraBreakfastTotal: number;
+
+  secondNightDiscountTotal: number;
+
   grandTotal: number;
 
   effectiveAdults: number;

@@ -444,8 +444,8 @@ export default async function RoomDetailPage({
               </h3>
 
               <p className="mt-2 text-sm leading-7 text-stone-300">
-                เวลคั่มดริ้งค์ชาดอกเก๊กฮวย
-                สำหรับช่วงเช้าหรือช่วงบ่าย
+                เสิร์ฟชาดอกเก๊กฮวยสำหรับช่วงเช้า
+                (หรือช่วงบ่ายตามจังหวะที่เหมาะสม)
                 ผลิตภัณฑ์หลักลาย View
               </p>
             </div>
@@ -516,6 +516,44 @@ export default async function RoomDetailPage({
               <p className="mt-2 text-sm text-stone-400">
   สิ่งอำนวยความสะดวกที่จัดเตรียมไว้สำหรับบ้านพักแต่ละหลัง
 </p>
+
+{/* BATHROOM DETAILS */}
+{["house1", "house2", "house3"].includes(room.id) && (
+  <div className="mt-7 rounded-2xl border border-green-800/50 bg-green-950/40 p-5 sm:p-6">
+
+    <h3 className="mb-4 text-xl font-bold text-amber-50">
+      🚿 รายละเอียดห้องน้ำและพื้นที่ส่วนตัว
+    </h3>
+
+    {room.id === "house1" ? (
+      <div className="space-y-3 text-sm leading-7 text-stone-200 sm:text-base">
+        <p>
+          ห้องน้ำตั้งอยู่ด้านนอกตัวบ้าน เดินจากตัวบ้านเพียงประมาณ 3 ก้าว
+          สะดวกต่อการใช้งาน
+        </p>
+        <p>
+          ภายในมีพื้นที่กว้างขวาง แบ่งโซนการใช้งานอย่างชัดเจน
+          ให้ความรู้สึกเป็นส่วนตัวสำหรับผู้เข้าพัก
+        </p>
+      </div>
+    ) : (
+      <div className="space-y-3 text-sm leading-7 text-stone-200 sm:text-base">
+        <p>
+          บ้านพักมีห้องน้ำทั้งหมด 2 ห้อง
+          โดยห้องหนึ่งอยู่ภายในตัวบ้าน แบ่งพื้นที่โซนแห้งและโซนเปียกอย่างชัดเจน
+        </p>
+        <p>
+          อีกหนึ่งห้องน้ำตั้งอยู่ด้านนอกตัวบ้าน
+          ผู้เข้าพักต้องเดินลงมาเพื่อใช้งาน
+        </p>
+        <p className="font-semibold text-amber-200">
+          💧 มีเครื่องทำน้ำอุ่นเฉพาะห้องน้ำด้านนอกตัวบ้าน
+        </p>
+      </div>
+    )}
+
+  </div>
+)}
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -539,9 +577,11 @@ export default async function RoomDetailPage({
                 🧺 ผ้าขนหนู
               </div>
 
-              <div className="rounded-2xl bg-white/5 p-4 text-sm text-stone-200">
-                🧖‍♀️ เสื้อคลุมอาบน้ำ
-              </div>
+              {!["house4", "house5", "house6"].includes(room.id) && (
+  <div className="rounded-2xl bg-white/5 p-4 text-sm text-stone-200">
+    🧖‍♀️ เสื้อคลุมอาบน้ำ
+  </div>
+)}
 
               <div className="rounded-2xl bg-white/5 p-4 text-sm text-stone-200">
                 🫧 สบู่เหลว

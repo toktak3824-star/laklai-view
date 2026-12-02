@@ -349,11 +349,11 @@ subtitle: "BAN PHUEAN | FRIEND'S HOUSE",
     },
   },
 
-  // ส่วนลดเฉพาะบ้านภาวนา
-  secondNightDiscount: 500,
+  // ส่วนลดคืนที่ 2
+secondNightDiscount: 300,
 
   defaultGuests: 2,
-  maxGuests: 6,
+  maxGuests: 7,
   extraAdultPrice: 0,
   extraChildBedPrice: 0,
   extraBed: "",
@@ -381,14 +381,14 @@ subtitle: "BAN PHUEAN | FRIEND'S HOUSE",
   pricing: {
     weekday: 1200,
     originalWeekday: 1200,
-    holiday: 1400,
-    originalHoliday: 1400,
+    holiday: 1450,
+    originalHoliday: 1450,
     discountLabel: "",
     datePricing: [],
   },
 
   defaultGuests: 2,
-  maxGuests: 2,
+  maxGuests: 3,
   extraAdultPrice: 0,
   extraChildBedPrice: 0,
   extraBed: "",
