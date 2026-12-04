@@ -308,10 +308,17 @@ subtitle: "BAN PHUEAN | FRIEND'S HOUSE",
 
   cover: "/images/phawana/01.jpg",
 
-  images: Array.from({ length: 29 }, (_, i) => {
+  images: [
+  ...Array.from({ length: 29 }, (_, i) => {
     const number = String(i + 1).padStart(2, "0");
     return `/images/phawana/${number}.jpg`;
   }),
+
+  "/images/phawana/36.jpg",
+  "/images/phawana/37.jpg",
+  "/images/phawana/38.jpg",
+  "/images/phawana/39.jpg",
+],
 
   videos: Array.from({ length: 6 }, (_, i) => {
     const number = String(i + 30).padStart(2, "0");

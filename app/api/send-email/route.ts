@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
+import { rooms } from "@/data/rooms";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -35,6 +36,10 @@ export async function POST(req: Request) {
   dinnerItems,
   dinnerTotal,
 } = await req.json();
+
+const resolvedRoomName =
+  rooms.find((room) => room.id === String(roomName ?? "").trim())?.title
+  ?? String(roomName ?? "").trim();
 
     const bookingTotal = Math.max(0, Number(totalPrice ?? 0));
     const depositAmount = bookingTotal >= 4000
